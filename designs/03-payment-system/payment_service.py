@@ -115,7 +115,7 @@ class PaymentService:
     def status(self, payment: str) -> str:
         events = self.ledger.read(payment)
         if not events:
-            raise KeyError(f"unknown payment {payment}")
+            raise KeyError(f"unknown payment {payment!r}")
         return events[-1].kind  # a projection: state derived from events
 
     def work(self, crashes: Callable[[], bool] = lambda: False) -> bool:
