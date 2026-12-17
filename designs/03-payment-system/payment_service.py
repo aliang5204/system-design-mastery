@@ -113,7 +113,10 @@ class PaymentService:
         return payment
 
     def status(self, payment: str) -> str:
-        return self.ledger.read(payment)[-1].kind  # a projection: state derived from events
+        events = self.ledger.read(payment)
+        if not events:
+            raise KeyError(f"unknown payment {payment}")
+        return events[-1].kind  # a projection: state derived from events
 
     def work(self, crashes: Callable[[], bool] = lambda: False) -> bool:
         """Take one visible job and settle it. False if there was none."""

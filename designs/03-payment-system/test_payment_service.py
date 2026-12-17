@@ -46,6 +46,18 @@ def drain(service: PaymentService, clock: FakeClock) -> None:
 
 
 class ApiTest(unittest.TestCase):
+    def test_status_of_unknown_payment_raises_key_error(self) -> None:
+        service, _, _ = make()
+        with self.assertRaisesRegex(KeyError, "pay_999"):
+            service.status("pay_999")
+
+    def test_status_tracks_payment_from_request_to_success(self) -> None:
+        service, _, clock = make()
+        payment = service.pay("order-1", 500, "key-1")
+        self.assertEqual(service.status(payment), "Requested")
+        drain(service, clock)
+        self.assertEqual(service.status(payment), "Succeeded")
+
     def test_a_retry_with_the_same_key_gets_the_same_payment(self) -> None:
         service, _, _ = make()
         first = service.pay("order-1", 500, "key-1")
